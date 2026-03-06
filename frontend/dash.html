@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dashboard</title>
+</head>
+
+<body>
+
+<h2>Tasks</h2>
+
+<input id="title" placeholder="Task title"><br><br>
+<input id="description" placeholder="Task description"><br><br>
+
+<button onclick="createTask()">Create Task</button>
+
+<h3>Task List</h3>
+
+<ul id="tasks"></ul>
+
+<script>
+
+const token = localStorage.getItem("token")
+
+async function createTask(){
+
+await fetch("http://localhost:5000/api/v1/tasks",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+token
+},
+body:JSON.stringify({
+title:document.getElementById("title").value,
+description:document.getElementById("description").value
+})
+})
+
+loadTasks()
+
+}
+
+async function loadTasks(){
+
+const res = await fetch("http://localhost:5000/api/v1/tasks",{
+headers:{
+"Authorization":"Bearer "+token
+}
+})
+
+const tasks = await res.json()
+
+const list=document.getElementById("tasks")
+
+list.innerHTML=""
+
+tasks.forEach(t=>{
+const li=document.createElement("li")
+li.innerText=t.title
+list.appendChild(li)
+})
+
+}
+
+loadTasks()
+
+</script>
+
+</body>
+</html>
